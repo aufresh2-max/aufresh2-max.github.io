@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Мониторинг" />
+  <meta name="theme-color" content="#0B0F19" />
+  <title>Мониторинг — Трекер спортсмена</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0B0F19;
+      --card: #151B2B;
+      --card-2: #1D253A;
+      --orange: #FF6B00;
+      --orange-glow: rgba(255, 107, 0, 0.25);
+      --cyan: #00B4D8;
+      --cyan-glow: rgba(0, 180, 216, 0.2);
+      --green: #10B981;
+      --red: #EF4444;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --border: #26314A;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .logo-svg {
+      width: 56px;
+      height: 56px;
+      display: block;
+    }
+    /* Auth Screen */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 16px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 20px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+    }
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .auth-brand h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-top: 12px;
+      background: linear-gradient(90deg, #FF6B00, #00B4D8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .auth-brand p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 14px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px var(--orange-glow);
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #FF6B00, #FF8E3C);
+      color: #fff;
+      box-shadow: 0 6px 18px var(--orange-glow);
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, #00B4D8, #0096C7);
+      color: #fff;
+      box-shadow: 0 6px 18px var(--cyan-glow);
+    }
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+      width: auto;
+    }
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .header-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .badge-ok { color: var(--green); border-color: rgba(16,185,129,0.4); }
+    .badge-sick { color: var(--red); border-color: rgba(239,68,68,0.4); }
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--orange);
+    }
+    .kpi-val.cyan { color: var(--cyan); }
+    .kpi-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    /* Tabs */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .seg-tabs.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--card-2);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    /* Lists */
+    .list-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .list-item-main { flex: 1; }
+    .list-item-title { font-size: 14px; font-weight: 600; }
+    .list-item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .icon-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .icon-btn.del:hover { color: var(--red); border-color: var(--red); }
+    /* Exercise Table */
+    .ex-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .ex-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--orange);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 6px;
+      border-bottom: 1px solid rgba(38,49,74,0.4);
+    }
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 21, 35, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 4px 10px;
+      z-index: 30;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .nav-item span.ico { font-size: 18px; }
+    .nav-item.active { color: var(--orange); }
+    .hidden { display: none !important; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .report-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="og" x1="0" y1="0" x2="100" y2="100">
+              <stop offset="0%" stop-color="#FF9E44"/>
+              <stop offset="100%" stop-color="#FF5500"/>
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="46" fill="#0E172A" stroke="#00B4D8" stroke-width="2" stroke-opacity="0.5"/>
+          <path d="M22 52 A28 28 0 0 1 76 38" fill="url(#og)" opacity="0.95"/>
+          <path d="M22 52 A28 28 0 0 1 76 38" stroke="#0B0F19" stroke-width="2.5"/>
+          <path d="M34 28 C44 36, 48 44, 50 50" stroke="#0B0F19" stroke-width="2.5"/>
+          <path d="M52 24 C56 34, 60 40, 62 44" stroke="#0B0F19" stroke-width="2.5"/>
+          <rect x="34" y="60" width="8" height="14" rx="2" fill="#FF6B00"/>
+          <rect x="46" y="54" width="8" height="20" rx="2" fill="#FF6B00"/>
+          <rect x="58" y="47" width="8" height="27" rx="2" fill="#FF6B00"/>
+          <path d="M18 62 C38 66, 62 54, 80 28" stroke="#FF8E3C" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="84,22 72,27 81,35" fill="#FF8E3C"/>
+          <path d="M26 74 A30 30 0 0 0 76 58" stroke="#00B4D8" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+        </svg>
+        <h1>МОНИТОРИНГ</h1>
+        <p>Трекер режима дня и формы спортсмена</p>
+      </div>
+      <form id="auth-form">
+        <div class="row-2">
+          <div>
+            <label>Имя</label>
+            <input type="text" id="auth-first" placeholder="Артём" required />
+          </div>
+          <div>
+            <label>Фамилия</label>
+            <input type="text" id="auth-last" placeholder="Устинов" required />
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label>Рост (см)</label>
+            <input type="number" id="auth-height" placeholder="190" min="100" max="240" required />
+          </div>
+          <div>
+            <label>Вес (кг)</label>
+            <input type="number" id="auth-weight" placeholder="82" min="30" max="180" step="0.1" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Войти и сохранить</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-screen" class="hidden">
+    <header class="top-header">
+      <div class="header-left">
+        <svg style="width:34px;height:34px;" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="46" fill="#0E172A" stroke="#00B4D8" stroke-width="2.5" stroke-opacity="0.6"/>
+          <path d="M22 52 A28 28 0 0 1 76 38" fill="#FF6B00"/>
+          <rect x="36" y="60" width="7" height="14" rx="2" fill="#FF6B00"/>
+          <rect x="47" y="54" width="7" height="20" rx="2" fill="#FF6B00"/>
+          <rect x="58" y="48" width="7" height="26" rx="2" fill="#FF6B00"/>
+          <path d="M18 62 C38 66, 62 54, 80 28" stroke="#FF8E3C" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="header-title">МОНИТОРИНГ</div>
+          <div class="header-sub" id="header-user">Спортсмен</div>
+        </div>
+      </div>
+      <div id="health-status-badge" class="badge badge-ok">● Здоров</div>
+    </header>
+
+    <div class="container">
+
+      <!-- 1. ГЛАВНАЯ -->
+      <section id="sec-home" class="section active">
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpi-height">—</div>
+            <div class="kpi-lbl">Рост (см)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val" id="kpi-weight">—</div>
+            <div class="kpi-lbl">Вес (кг)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val cyan" id="kpi-steps">0</div>
+            <div class="kpi-lbl">Шаги</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Профиль (рост и вес)</span>
+            <button class="btn btn-secondary btn-sm" onclick="toggleProfileEdit()">Изменить</button>
+          </div>
+          <div id="profile-edit-box" class="hidden">
+            <div class="row-2">
+              <div>
+                <label>Рост (см)</label>
+                <input type="number" id="edit-height" />
+              </div>
+              <div>
+                <label>Вес (кг)</label>
+                <input type="number" id="edit-weight" step="0.1" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="saveProfileEdit()">Сохранить изменения</button>
+          </div>
+          <div class="hint" id="profile-summary" style="margin-bottom:0;">—</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Режим дня</span></div>
+          <div class="row-2">
+            <div>
+              <label>Время</label>
+              <input type="time" id="routine-time" value="08:00" />
+            </div>
+            <div>
+              <label>Действие</label>
+              <input type="text" id="routine-task" placeholder="Подъём / Тренировка" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addRoutine()">+ Добавить в режим дня</button>
+          <div id="routine-list" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- 2. ТРЕНИРОВКИ -->
+      <section id="sec-train" class="section">
+        <div class="seg-tabs">
+          <button class="seg-btn active" id="tab-gym-btn" onclick="switchTrainTab('gym')">Тренажерный зал</button>
+          <button class="seg-btn" id="tab-court-btn" onclick="switchTrainTab('court')">Баскетбольный зал</button>
+        </div>
+
+        <!-- Gym: АРТЕМ-У -->
+        <div id="train-gym">
+          <div class="card">
+            <div class="card-title">
+              <span>АРТЕМ-У (ТЗ_Ю18.xlsx)</span>
+              <span class="badge" style="color:var(--orange);">Активно</span>
+            </div>
+            <div class="seg-tabs three">
+              <button class="seg-btn active" onclick="renderGymDay('ДЕНЬ 1', this)">День 1</button>
+              <button class="seg-btn" onclick="renderGymDay('ДЕНЬ 2', this)">День 2</button>
+              <button class="seg-btn" onclick="renderGymDay('ДЕНЬ 3', this)">День 3</button>
+            </div>
+            <div id="gym-exercises"></div>
+          </div>
+        </div>
+
+        <!-- Basketball schedule by month -->
+        <div id="train-court" class="hidden">
+          <div class="card">
+            <div class="card-title"><span>Расписание на месяц</span></div>
+            <label>Выберите месяц</label>
+            <select id="court-month" onchange="renderCourtSchedule()"></select>
+            <label>Расписание тренировок</label>
+            <textarea id="court-text" rows="6" placeholder="Например:&#10;Пн: 17:00 — Бросковая тренировка&#10;Ср: 17:00 — Игровая, тактика&#10;Пт: 16:30 — Двухсторонка"></textarea>
+            <button class="btn btn-primary" onclick="saveCourtSchedule()">Сохранить расписание на месяц</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ИГРЫ -->
+      <section id="sec-games" class="section">
+        <div class="card">
+          <div class="card-title"><span>Добавить игру / турнир</span></div>
+          <label>Турнир</label>
+          <input type="text" id="game-tournament" placeholder="Первенство Ю18" />
+          <div class="row-2">
+            <div>
+              <label>Место на турнире</label>
+              <input type="text" id="game-place" placeholder="1 место" />
+            </div>
+            <div>
+              <label>Дата</label>
+              <input type="date" id="game-date" />
+            </div>
+          </div>
+          <label>Самочувствие после игры</label>
+          <select id="game-feeling">
+            <option value="Отлично">Отлично</option>
+            <option value="Хорошо">Хорошо</option>
+            <option value="Нормально">Нормально</option>
+            <option value="Устал">Устал</option>
+            <option value="Тяжело / Болит">Тяжело / Болит</option>
+          </select>
+          <button class="btn btn-primary" onclick="addGame()">Сохранить игру</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>История игр</span></div>
+          <div id="games-list"></div>
+        </div>
+      </section>
+
+      <!-- 4. ЗДОРОВЬЕ -->
+      <section id="sec-health" class="section">
+        <div class="card">
+          <div class="card-title"><span>Сон и шаги</span></div>
+          <div class="row-2">
+            <div>
+              <label>Качество сна (1–10)</label>
+              <input type="number" id="health-sleep-q" min="1" max="10" value="8" />
+            </div>
+            <div>
+              <label>Часы сна</label>
+              <input type="number" id="health-sleep-h" min="1" max="16" step="0.5" value="8" />
+            </div>
+          </div>
+          <label>Количество шагов</label>
+          <input type="number" id="health-steps" placeholder="10500" />
+          <div class="row-2">
+            <button class="btn btn-primary" onclick="saveHealthMetrics()">Сохранить</button>
+            <button class="btn btn-cyan" onclick="syncAppleHealth()">Apple Health</button>
+          </div>
+          <div id="sync-note" class="hint" style="margin-top:8px;margin-bottom:0;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Самочувствие / Болезнь</span></div>
+          <div class="row-2">
+            <div>
+              <label>Температура (°C)</label>
+              <input type="number" id="health-temp" step="0.1" min="35" max="42" placeholder="37.8" />
+            </div>
+            <div style="display:flex;align-items:flex-end;margin-bottom:14px;">
+              <button class="btn btn-secondary" style="border-color:var(--red);color:#FCA5A5;" onclick="markSick()">Я заболел</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="background:linear-gradient(135deg,#10B981,#059669);box-shadow:none;" onclick="markHealthy()">✓ Я здоров</button>
+          <div id="temp-history" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- 5. ПИТАНИЕ -->
+      <section id="sec-nutrition" class="section">
+        <div class="card">
+          <div class="card-title"><span>ИИ-калькулятор калорий</span></div>
+          <p class="hint">Расчёт выполняется по вашим сохранённым параметрам (рост и вес) с учётом баскетбольных и силовых нагрузок.</p>
+          <div class="row-2">
+            <div>
+              <label>Возраст</label>
+              <input type="number" id="nut-age" value="17" min="12" max="50" />
+            </div>
+            <div>
+              <label>Активность</label>
+              <select id="nut-act">
+                <option value="1.55">3–4 трен/нед</option>
+                <option value="1.725" selected>5–6 трен/нед</option>
+                <option value="1.9">2 раза в день</option>
+              </select>
+            </div>
+          </div>
+          <label>Цель</label>
+          <select id="nut-goal">
+            <option value="maintain">Поддержание формы</option>
+            <option value="bulk">Набор мышечной массы</option>
+            <option value="cut">Снижение веса (сушка)</option>
+          </select>
+          <button class="btn btn-cyan" onclick="calcNutrition()">Рассчитать норму (ИИ)</button>
+          <div id="nut-result" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- 6. ОТЧЕТ -->
+      <section id="sec-report" class="section">
+        <div class="card">
+          <div class="card-title"><span>Отчет за неделю</span></div>
+          <p class="hint">Сформируйте сводку по режиму дня, играм, здоровью, шагам и питанию.</p>
+          <button class="btn btn-primary" onclick="generateReport()">Сгенерировать отчет за неделю</button>
+          <div id="report-output" class="report-box hidden" style="margin-top:14px;"></div>
+          <button id="copy-report-btn" class="btn btn-secondary hidden" style="margin-top:10px;" onclick="copyReport()">Скопировать текст отчета</button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="showSection('home', this)"><span class="ico">🏠</span><span>Главная</span></button>
+      <button class="nav-item" onclick="showSection('train', this)"><span class="ico">🏀</span><span>Тренир.</span></button>
+      <button class="nav-item" onclick="showSection('games', this)"><span class="ico">🏆</span><span>Игры</span></button>
+      <button class="nav-item" onclick="showSection('health', this)"><span class="ico">❤️</span><span>Здоровье</span></button>
+      <button class="nav-item" onclick="showSection('nutrition', this)"><span class="ico">🥗</span><span>Питание</span></button>
+      <button class="nav-item" onclick="showSection('report', this)"><span class="ico">📊</span><span>Отчет</span></button>
+    </nav>
+  </div>
+
+<script>
+  const GYM_DATA = {"ДЕНЬ 1": [{"name": "А1 ЖИМ НОГАМИ", "sets": [{"set": "1", "reps": "5", "weight": "120"}, {"set": "2", "reps": "5", "weight": "170"}, {"set": "3", "reps": "3", "weight": "220"}, {"set": "4", "reps": "3", "weight": "230"}, {"set": "5", "reps": "3", "weight": "230"}]}, {"name": "А2 ПРЫЖКИ С ГИРЕЙ/ГАНТЕЛЬЮ", "sets": [{"set": "1", "reps": "3", "weight": "28"}, {"set": "2", "reps": "3", "weight": "28"}, {"set": "3", "reps": "3", "weight": "28"}]}, {"name": "ВЫПАДЫ МОЩНОСТНЫЕ", "sets": [{"set": "1", "reps": "4", "weight": "22.5"}, {"set": "2", "reps": "4", "weight": "25"}, {"set": "3", "reps": "4", "weight": "28"}]}, {"name": "ПРЫЖКИ НА ТУМБУ/ДО КОЛЬЦА/ДАНКИ", "sets": [{"set": "2 НОГИ 1 ШАГ", "reps": "2/2", "weight": ""}, {"set": "2 НОГИ НЕСКОЛЬКО ШАГОВ", "reps": "2/2", "weight": ""}, {"set": "ПРОИЗВОЛЬНЫЙ РАЗБЕГ", "reps": "2/2", "weight": ""}]}, {"name": "ПРЫЖКИ С 1 НОГИ", "sets": [{"set": "1", "reps": "2/2", "weight": ""}]}], "ДЕНЬ 2": [{"name": "ЖИМ ЛЕЖА ГАНТЕЛЕЙ", "sets": [{"set": "1", "reps": "6", "weight": "15"}, {"set": "2", "reps": "6", "weight": "17.5"}, {"set": "3", "reps": "6", "weight": "22.5"}, {"set": "4", "reps": "6", "weight": "22.5"}, {"set": "5", "reps": "6", "weight": "22.5"}]}, {"name": "ПОДТЯГИВАНИЯ + ВЕС", "sets": [{"set": "1", "reps": "6", "weight": "7.5"}]}, {"name": "ПРОГРЕССИЯ: РЕЗИНА/СОБСТВЕННЫЙ ВЕС/+ВЕС", "sets": [{"set": "2", "reps": "6", "weight": "10"}, {"set": "3", "reps": "6", "weight": "12.5"}, {"set": "4", "reps": "6", "weight": "10"}, {"set": "5", "reps": "6", "weight": "12.5"}]}, {"name": "ТЯГА ГАНТЕЛЕЙ В СКАМЬЕ", "sets": [{"set": "1", "reps": "12", "weight": ""}, {"set": "2", "reps": "12", "weight": ""}, {"set": "3", "reps": "12", "weight": ""}, {"set": "4", "reps": "12", "weight": ""}]}, {"name": "ЛЕНДМАЙН ЖИМ", "sets": [{"set": "1", "reps": "10", "weight": "15"}, {"set": "2", "reps": "10", "weight": "20"}, {"set": "3", "reps": "10", "weight": "25"}, {"set": "4", "reps": "10", "weight": "30"}]}, {"name": "АНТИРОТАЦИОННЫЙ ЖИМ", "sets": [{"set": "1", "reps": "15", "weight": ""}, {"set": "2", "reps": "15", "weight": ""}, {"set": "3", "reps": "15", "weight": ""}]}, {"name": "ПРОТИВОДЕЙСТВИЕ НАКЛОНУ В СМИТЕ + ВЕС", "sets": [{"set": "1", "reps": "10", "weight": ""}, {"set": "2", "reps": "10", "weight": ""}, {"set": "3", "reps": "10", "weight": ""}]}, {"name": "РАЗГИБАНИЕ НА ТРИЦЕПС В БЛОЧНОМ ТРЕНАЖЕРЕ", "sets": [{"set": "1", "reps": "12", "weight": "20"}, {"set": "2", "reps": "12", "weight": "25"}, {"set": "3", "reps": "12", "weight": "30"}]}, {"name": "СГИБАНИЕ НА БИЦЕПС С EZ ГРИФОМ", "sets": [{"set": "1", "reps": "12", "weight": "15"}, {"set": "2", "reps": "12", "weight": "25"}, {"set": "3", "reps": "12", "weight": "25"}]}], "ДЕНЬ 3": [{"name": "ПРИСЕДАНИЯ СШНП/ЖИМ НОГАМИ/ПРИСЕДАНИЯ С ТРЭП ГРИФОМ", "sets": [{"set": "1", "reps": "6", "weight": "50"}, {"set": "2", "reps": "6", "weight": "90"}, {"set": "3", "reps": "6", "weight": "120"}, {"set": "4", "reps": "6", "weight": "120"}]}, {"name": "ПРОТИВОДЕЙСТВИЕ НАКЛОНУ В СМИТЕ + ВЕС", "sets": [{"set": "1", "reps": "6", "weight": "30"}, {"set": "2", "reps": "6", "weight": "40"}, {"set": "3", "reps": "6", "weight": "50"}]}, {"name": "ЯГОДИЧНЫЙ МОСТ", "sets": [{"set": "1", "reps": "6", "weight": "150"}, {"set": "2", "reps": "6", "weight": "200"}, {"set": "3", "reps": "6", "weight": "250"}, {"set": "4", "reps": "6", "weight": "270"}]}, {"name": "ПРЕСС + МЕДБОЛ", "sets": [{"set": "1", "reps": "30", "weight": "20"}, {"set": "2", "reps": "30", "weight": "20"}, {"set": "3", "reps": "30", "weight": "20"}]}, {"name": "РАЗГИБАНИЕ 1 НОГИ В ТРЕНАЖЕРЕ", "sets": [{"set": "1", "reps": "6", "weight": ""}, {"set": "2", "reps": "6", "weight": ""}, {"set": "3", "reps": "6", "weight": ""}, {"set": "4", "reps": "6", "weight": ""}]}, {"name": "СГИБАНИЕ 1 НОГИ В ТРЕНАЖЕРЕ", "sets": [{"set": "1", "reps": "6", "weight": ""}, {"set": "2", "reps": "6", "weight": ""}, {"set": "3", "reps": "6", "weight": ""}, {"set": "4", "reps": "6", "weight": ""}]}, {"name": "КОПЕНГАГЕНСКАЯ ПЛАНКА + ПОДЪЕМ НИЖНЕЙ НОГИ", "sets": [{"set": "1", "reps": "20", "weight": ""}, {"set": "2", "reps": "20", "weight": ""}, {"set": "3", "reps": "20", "weight": ""}]}, {"name": "ИКРЫ В ЖИМЕ НОГАМИ/СМИТЕ", "sets": [{"set": "1", "reps": "8", "weight": "80"}, {"set": "2", "reps": "8", "weight": "90"}, {"set": "3", "reps": "8", "weight": "110"}]}, {"name": "ТАЗОВЫЕ ЧАСЫ/РАКУШКА", "sets": [{"set": "1", "reps": "20", "weight": ""}, {"set": "2", "reps": "20", "weight": ""}, {"set": "3", "reps": "20", "weight": ""}]}]};
+  const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const KEY = 'monitoring_athlete_db_v1';
+
+  let db = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+    user: null,
+    routine: [
+      { time: '07:30', task: 'Подъём, вода, зарядка' },
+      { time: '16:30', task: 'Баскетбольная тренировка' },
+      { time: '22:30', task: 'Отбой' }
+    ],
+    courtSchedule: {},
+    games: [],
+    health: {
+      sleepQ: 8,
+      sleepH: 8,
+      steps: 8500,
+      isSick: false,
+      currentTemp: null,
+      history: []
+    },
+    nutrition: null
+  };
+
+  function saveDB() {
+    localStorage.setItem(KEY, JSON.stringify(db));
+  }
+
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.expand();
+  }
+
+  function init() {
+    const monthSel = document.getElementById('court-month');
+    monthSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+    monthSel.value = new Date().getMonth();
+
+    const dateInput = document.getElementById('game-date');
+    dateInput.value = new Date().toISOString().split('T')[0];
+
+    if (db.user) {
+      showApp();
+    } else {
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('app-screen').classList.add('hidden');
+    }
+  }
+
+  document.getElementById('auth-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    db.user = {
+      firstName: document.getElementById('auth-first').value.trim(),
+      lastName: document.getElementById('auth-last').value.trim(),
+      height: Number(document.getElementById('auth-height').value),
+      weight: Number(document.getElementById('auth-weight').value)
+    };
+    saveDB();
+    showApp();
+  });
+
+  function showApp() {
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('app-screen').classList.remove('hidden');
+    renderHeaderAndKPI();
+    renderRoutine();
+    renderGymDay('ДЕНЬ 1', document.querySelector('#train-gym .seg-btn'));
+    renderCourtSchedule();
+    renderGames();
+    renderHealth();
+    if (db.nutrition) renderNutritionBox(db.nutrition);
+  }
+
+  function renderHeaderAndKPI() {
+    document.getElementById('header-user').textContent = `${db.user.firstName} ${db.user.lastName}`;
+    document.getElementById('kpi-height').textContent = db.user.height;
+    document.getElementById('kpi-weight').textContent = db.user.weight;
+    document.getElementById('kpi-steps').textContent = (db.health.steps || 0).toLocaleString('ru-RU');
+    document.getElementById('profile-summary').textContent = `${db.user.firstName} ${db.user.lastName} • Рост: ${db.user.height} см • Вес: ${db.user.weight} кг`;
+    document.getElementById('edit-height').value = db.user.height;
+    document.getElementById('edit-weight').value = db.user.weight;
+    const badge = document.getElementById('health-status-badge');
+    if (db.health.isSick) {
+      badge.className = 'badge badge-sick';
+      badge.textContent = `● Болеет ${db.health.currentTemp ? db.health.currentTemp + '°C' : ''}`;
+    } else {
+      badge.className = 'badge badge-ok';
+      badge.textContent = '● Здоров';
+    }
+  }
+
+  function toggleProfileEdit() {
+    document.getElementById('profile-edit-box').classList.toggle('hidden');
+  }
+
+  function saveProfileEdit() {
+    const h = Number(document.getElementById('edit-height').value);
+    const w = Number(document.getElementById('edit-weight').value);
+    if (h > 0 && w > 0) {
+      db.user.height = h;
+      db.user.weight = w;
+      saveDB();
+      renderHeaderAndKPI();
+      document.getElementById('profile-edit-box').classList.add('hidden');
+    }
+  }
+
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* Routine */
+  function addRoutine() {
+    const time = document.getElementById('routine-time').value;
+    const task = document.getElementById('routine-task').value.trim();
+    if (!task) return;
+    db.routine.push({ time, task });
+    db.routine.sort((a, b) => a.time.localeCompare(b.time));
+    saveDB();
+    document.getElementById('routine-task').value = '';
+    renderRoutine();
+  }
+
+  function deleteRoutine(idx) {
+    db.routine.splice(idx, 1);
+    saveDB();
+    renderRoutine();
+  }
+
+  function renderRoutine() {
+    const el = document.getElementById('routine-list');
+    if (!db.routine.length) {
+      el.innerHTML = '<div class="hint">Режим дня пока пуст</div>';
+      return;
+    }
+    el.innerHTML = db.routine.map((r, i) => `
+      <div class="list-item">
+        <div class="list-item-main">
+          <div class="list-item-title"><span style="color:var(--orange);">${r.time}</span> — ${r.task}</div>
+        </div>
+        <button class="icon-btn del" onclick="deleteRoutine(${i})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  /* Training */
+  function switchTrainTab(tab) {
+    document.getElementById('tab-gym-btn').classList.toggle('active', tab === 'gym');
+    document.getElementById('tab-court-btn').classList.toggle('active', tab === 'court');
+    document.getElementById('train-gym').classList.toggle('hidden', tab !== 'gym');
+    document.getElementById('train-court').classList.toggle('hidden', tab !== 'court');
+  }
+
+  function renderGymDay(dayKey, btn) {
+    if (btn) {
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const exs = GYM_DATA[dayKey] || [];
+    const container = document.getElementById('gym-exercises');
+    container.innerHTML = exs.map(ex => `
+      <div class="ex-card">
+        <div class="ex-title">${ex.name}</div>
+        <table>
+          <thead><tr><th>Подход</th><th>Повт.</th><th>Вес (кг)</th></tr></thead>
+          <tbody>
+            ${ex.sets.map(s => `<tr><td>${s.set || '—'}</td><td>${s.reps || '—'}</td><td>${s.weight || '—'}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `).join('');
+  }
+
+  function renderCourtSchedule() {
+    const m = document.getElementById('court-month').value;
+    document.getElementById('court-text').value = db.courtSchedule[m] || '';
+  }
+
+  function saveCourtSchedule() {
+    const m = document.getElementById('court-month').value;
+    db.courtSchedule[m] = document.getElementById('court-text').value;
+    saveDB();
+    alert('Расписание на ' + MONTHS[m] + ' сохранено!');
+  }
+
+  /* Games */
+  function addGame() {
+    const tournament = document.getElementById('game-tournament').value.trim();
+    const place = document.getElementById('game-place').value.trim();
+    const date = document.getElementById('game-date').value;
+    const feeling = document.getElementById('game-feeling').value;
+    if (!tournament) return;
+    db.games.unshift({ tournament, place: place || '—', date, feeling });
+    saveDB();
+    document.getElementById('game-tournament').value = '';
+    document.getElementById('game-place').value = '';
+    renderGames();
+  }
+
+  function deleteGame(idx) {
+    db.games.splice(idx, 1);
+    saveDB();
+    renderGames();
+  }
+
+  function renderGames() {
+    const el = document.getElementById('games-list');
+    if (!db.games.length) {
+      el.innerHTML = '<div class="hint">Игры пока не добавлены</div>';
+      return;
+    }
+    el.innerHTML = db.games.map((g, i) => `
+      <div class="list-item">
+        <div class="list-item-main">
+          <div class="list-item-title">${g.tournament} <span style="color:var(--cyan);">(${g.place})</span></div>
+          <div class="list-item-sub">${g.date} • Самочувствие: ${g.feeling}</div>
+        </div>
+        <button class="icon-btn del" onclick="deleteGame(${i})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  /* Health */
+  function renderHealth() {
+    document.getElementById('health-sleep-q').value = db.health.sleepQ || 8;
+    document.getElementById('health-sleep-h').value = db.health.sleepH || 8;
+    document.getElementById('health-steps').value = db.health.steps || 0;
+    const hist = document.getElementById('temp-history');
+    if (!db.health.history.length) {
+      hist.innerHTML = '';
+      return;
+    }
+    hist.innerHTML = db.health.history.slice(0, 5).map(h => `
+      <div class="list-item">
+        <div class="list-item-main">
+          <div class="list-item-title">${h.status}</div>
+          <div class="list-item-sub">${h.date}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function saveHealthMetrics() {
+    db.health.sleepQ = Number(document.getElementById('health-sleep-q').value) || 0;
+    db.health.sleepH = Number(document.getElementById('health-sleep-h').value) || 0;
+    db.health.steps = Number(document.getElementById('health-steps').value) || 0;
+    saveDB();
+    renderHeaderAndKPI();
+    document.getElementById('sync-note').textContent = 'Показатели сохранены.';
+  }
+
+  function syncAppleHealth() {
+    const simulatedSteps = Math.floor(8500 + Math.random() * 5500);
+    db.health.steps = simulatedSteps;
+    document.getElementById('health-steps').value = simulatedSteps;
+    saveDB();
+    renderHeaderAndKPI();
+    document.getElementById('sync-note').textContent = `Синхронизация (демо Apple Health / шагомер): загружено ${simulatedSteps.toLocaleString('ru-RU')} шагов.`;
+  }
+
+  function markSick() {
+    const temp = document.getElementById('health-temp').value;
+    db.health.isSick = true;
+    db.health.currentTemp = temp || null;
+    db.health.history.unshift({
+      status: `Болею ${temp ? '— ' + temp + '°C' : ''}`,
+      date: new Date().toLocaleString('ru-RU')
+    });
+    saveDB();
+    renderHeaderAndKPI();
+    renderHealth();
+  }
+
+  function markHealthy() {
+    db.health.isSick = false;
+    db.health.currentTemp = null;
+    db.health.history.unshift({
+      status: 'Отмечен как здоров ✓',
+      date: new Date().toLocaleString('ru-RU')
+    });
+    saveDB();
+    renderHeaderAndKPI();
+    renderHealth();
+  }
+
+  /* Nutrition AI Calculator */
+  function calcNutrition() {
+    const age = Number(document.getElementById('nut-age').value) || 17;
+    const act = Number(document.getElementById('nut-act').value) || 1.725;
+    const goal = document.getElementById('nut-goal').value;
+    const w = db.user.weight;
+    const h = db.user.height;
+    const bmr = 10 * w + 6.25 * h - 5 * age + 5;
+    let kcal = bmr * act;
+    if (goal === 'bulk') kcal += 350;
+    if (goal === 'cut') kcal -= 350;
+    kcal = Math.round(kcal);
+    const prot = Math.round(w * 2.0);
+    const fats = Math.round(w * 1.0);
+    const carbs = Math.round((kcal - prot * 4 - fats * 9) / 4);
+    db.nutrition = { kcal, prot, fats, carbs, goal };
+    saveDB();
+    renderNutritionBox(db.nutrition);
+  }
+
+  function renderNutritionBox(n) {
+    const labels = { maintain: 'Поддержание', bulk: 'Набор массы', cut: 'Снижение веса' };
+    document.getElementById('nut-result').innerHTML = `
+      <div class="kpi-grid" style="margin-bottom:8px;">
+        <div class="kpi-box"><div class="kpi-val">${n.kcal}</div><div class="kpi-lbl">ккал / день</div></div>
+        <div class="kpi-box"><div class="kpi-val cyan">${n.prot}г</div><div class="kpi-lbl">Белки</div></div>
+        <div class="kpi-box"><div class="kpi-val">${n.carbs}г</div><div class="kpi-lbl">Углеводы</div></div>
+      </div>
+      <div class="report-box">Цель: ${labels[n.goal] || n.goal} | Жиры: ${n.fats}г
+Рекомендация ИИ:
+• За 2 ч до тренировки: сложные углеводы + белок.
+• После тренировки: быстрое восстановление (белок + углеводы).
+• Вода: ~${Math.round(db.user.weight * 40 / 100) / 10} л в день.</div>
+    `;
+  }
+
+  /* Weekly Report */
+  function generateReport() {
+    const out = document.getElementById('report-output');
+    const copyBtn = document.getElementById('copy-report-btn');
+    const today = new Date().toLocaleDateString('ru-RU');
+    const status = db.health.isSick ? `Болеет (${db.health.currentTemp || '—'}°C)` : 'Здоров';
+    const nutLine = db.nutrition ? `${db.nutrition.kcal} ккал (Б:${db.nutrition.prot} Ж:${db.nutrition.fats} У:${db.nutrition.carbs})` : 'Не рассчитано';
+    const lastGame = db.games.length ? `${db.games[0].tournament} (${db.games[0].place}) — ${db.games[0].feeling}` : 'Нет записей';
+
+    const text = `ОТЧЕТ ЗА НЕДЕЛЮ — МОНИТОРИНГ
+Дата: ${today}
+Спортсмен: ${db.user.firstName} ${db.user.lastName}
+Рост/Вес: ${db.user.height} см / ${db.user.weight} кг
+
+1. Режим дня: ${db.routine.length} пунктов сохранено
+2. Тренажерный зал: программа АРТЕМ-У (3 дня)
+3. Последняя игра: ${lastGame}
+4. Здоровье: ${status}
+   • Сон: ${db.health.sleepH} ч (качество ${db.health.sleepQ}/10)
+   • Шаги: ${(db.health.steps || 0).toLocaleString('ru-RU')}
+5. Питание (ИИ): ${nutLine}`;
+
+    out.textContent = text;
+    out.classList.remove('hidden');
+    copyBtn.classList.remove('hidden');
+  }
+
+  function copyReport() {
+    const text = document.getElementById('report-output').textContent;
+    navigator.clipboard.writeText(text).then(() => alert('Отчет скопирован!'));
+  }
+
+  init();
+</script>
+</body>
+</html>
